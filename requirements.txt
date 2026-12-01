@@ -1,3 +1,5 @@
 openpyxl
 biopython
 matplotlib
+numpy
+Pillow

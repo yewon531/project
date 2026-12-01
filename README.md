@@ -1,6 +1,6 @@
 # 뇌척수액 펩타이드의 소수성 패턴 비교
 
-**프로그래밍기반 데이터 분석 · 2026.11.27 업데이트 · 서열 분석, 손검산 테스트 및 시각화 코드 구현**
+**프로그래밍기반 데이터 분석 · 2026.12.01 업데이트 · 원본 엑셀 재실행 및 전체 시각화 결과 확인**
 
 이번 측정에서 알츠하이머 치매군(AD)에서만 검출된 펩타이드와 세 집단에서 공통으로 검출된 펩타이드는 소수성 잔기의 비율과 연속 길이에서 어떤 차이를 보일까?
 
@@ -18,6 +18,25 @@
 | [amino_acid_counts.csv](results/amino_acid_counts.csv) | 같은 서열의 아미노산 20종별 개수. 요약표와 연결할 때는 두 표의 `sequence` 열을 사용 |
 | [excluded_rows.csv](results/excluded_rows.csv) | 제외된 행의 시트명, 엑셀 행 번호, 원래 값과 사유. 이번 실행에서는 열 이름만 기록 |
 
+### 두 그룹의 비교 결과
+
+| 지표 | AD 단독 검출 256개 (중앙값) | 세 집단 공통 검출 395개 (중앙값) | 양측 Mann–Whitney U 검정 p값 |
+| --- | ---: | ---: | ---: |
+| 소수성 비율 | 15.59% | 14.29% | 0.0783 |
+| 최대 연속 소수성 길이 | 1개 | 1개 | 0.8300 |
+
+이번 측정에서는 두 지표 모두 유의수준 0.05에서 그룹 간 차이를 확인하기 어려웠다. 각 관측값은 집단별 혼합 시료에서 검출한 고유 서열이므로 이 결과로 환자 개인의 차이를 판단하기는 어렵다.
+
+### 시각화 결과
+
+| 결과 | 읽는 방법 |
+| --- | --- |
+| [소수성 비율 상자그림](results/hydrophobic_percent_boxplot.png) | 두 그룹의 중앙값과 분포를 비교한다. |
+| [소수성 비율과 최대 연속 길이 산점도](results/hydrophobic_run_scatter.png) | 비율이 비슷한 서열에서 연속 길이가 얼마나 달라지는지 본다. |
+| [연속 길이별 막대그래프](results/hydrophobic_run_barplot.png) | 최대 연속 길이가 0개, 1개, 2개 등인 서열의 비율을 각 그룹 안에서 비교한다. |
+| [비슷한 비율 구간의 막대그래프](results/similar_percent_run_barplot.png) · [요약표](results/similar_percent_run_summary.csv) | 소수성 비율을 10%p씩 나눠 구간별 평균 최대 연속 길이를 비교한다. 빗금은 해당 그룹·구간의 서열이 10개 미만임을 표시한다. |
+| [서열 이미지 44장](results/sequence_visualization_png) | 7개 검출 조합별로 원래 아미노산 배열을 볼 수 있다. 한 장에 최대 40개 서열을 표시한다. 주 비교에 사용한 [AD 단독](results/sequence_visualization_png/AD_only)은 7장, [세 집단 공통](results/sequence_visualization_png/all_three)은 10장이다. |
+
 ## 계산 방법
 
 프로젝트의 이분류 기준에서 소수성 잔기는 `A C F I L M V` 7종이다. 소수성 비율은 이 잔기들의 개수를 전체 길이로 나눈 백분율이다. 최대 연속 길이는 원래 서열을 왼쪽부터 읽으며 소수성 잔기가 몇 개까지 연이어 나오는지 센 값이다.
@@ -29,16 +48,17 @@
 
 ## 실행하기
 
-원 논문의 **Supplemental Table 7** 엑셀 파일을 내려받아 `data/raw/`에 둔다. 입력 시트는 `Control`, `MCI`, `AD`이며, 원본 B열의 이름은 `Annotated Sequence`다. 예를 들어 `[A].QLTRVPR.[S]`에서는 가운데 `QLTRVPR`을 분석한다. [논문 및 보충자료](https://pmc.ncbi.nlm.nih.gov/articles/PMC9240109/)
+저장소 최상위 폴더의 **Supplemental Table 7** 엑셀 파일을 사용한다. 입력 시트는 `Control`, `MCI`, `AD`이며, 원본 B열의 이름은 `Annotated Sequence`다. 예를 들어 `[A].QLTRVPR.[S]`에서는 가운데 `QLTRVPR`을 분석한다. [논문 및 보충자료](https://pmc.ncbi.nlm.nih.gov/articles/PMC9240109/)
 
 저장소 최상위 폴더에서 다음 순서로 실행한다.
 
 ```bash
 python3 -m pip install -r requirements.txt
-python3 analyze_peptides.py data/raw/NIHMS1771217-supplement-Supplemental_Table_7.xlsx
+python3 analyze_peptides.py NIHMS1771217-supplement-Supplemental_Table_7.xlsx
 python3 count_amino_acids.py
 python3 test_peptide_metrics.py
 python3 plot_peptides.py
+python3 highlight_peptides.py
 ```
 
 | 코드 | 역할 |
@@ -46,16 +66,16 @@ python3 plot_peptides.py
 | [peptide_metrics.py](peptide_metrics.py) | 서열 한 개의 아미노산 조성, 소수성 비율과 최대 연속 길이 계산 |
 | [analyze_peptides.py](analyze_peptides.py) | 시트별 미리보기, 기본 서열별 집단 통합, 요약표와 제외 기록 저장 |
 | [count_amino_acids.py](count_amino_acids.py) | 요약표의 고유 서열을 읽고 아미노산별 개수를 별도 CSV로 저장 |
-
 | [test_peptide_metrics.py](test_peptide_metrics.py) | 소수성 비율이 같은 두 서열의 최대 연속 길이 손검산 |
-| [plot_peptides.py](plot_peptides.py) | 상자그림과 산점도를 results 폴더에 PNG로 저장 |
+| [plot_peptides.py](plot_peptides.py) | 두 검출 그룹의 비교 그래프 4개와 비율 구간별 요약 CSV 생성 |
+| [highlight_peptides.py](highlight_peptides.py) | 서열별 소수성 잔기와 가장 길게 이어진 구간을 표시해 검출 조합별 PNG로 저장 |
 | [requirements.txt](requirements.txt) | 실행에 필요한 Python 라이브러리 |
 
 ### FASTA 입력 및 Codespaces
 
 `python3 analyze_peptides.py example.fasta`로 FASTA도 분석할 수 있다. FASTA에는 집단 정보가 없으므로 검출 조합은 `unknown`으로 기록되며, 집단 비교 그래프는 Excel 입력 결과에 대해서만 실행한다. FASTA와 Excel 분석은 같은 결과 CSV를 덮어쓰므로 필요한 결과를 따로 보관한다.
 
-GitHub의 Code → Codespaces에서 브라우저 환경을 열고 위 설치 및 실행 명령을 사용한다. 원본 엑셀은 별도로 준비한다. 기존 결과 CSV가 있는 경우 그래프 코드부터 실행할 수도 있다.
+GitHub의 Code → Codespaces에서 브라우저 환경을 열고 위 설치 및 실행 명령을 사용한다. 기존 결과 CSV가 있는 경우 그래프 코드부터 실행할 수도 있다.
 
 ## 진행 기록
 
@@ -63,3 +83,6 @@ GitHub의 Code → Codespaces에서 브라우저 환경을 열고 위 설치 및
 - **11월 24일 · 1~2단계 완료** — 서열 지표 계산과 엑셀 분석을 구현했다. 원본 보충표로 재실행해 생성한 CSV 3개가 기존 결과 파일과 일치함을 확인했다.
 - **11월 27일 · 3단계** — 손검산 테스트 코드 작성 및 두 예제 통과 확인.
 - **11월 27일 · 4단계** — 상자그림 및 산점도 생성 코드 추가. FASTA 입력 지원 및 CSV 헤더, 제외 행 번호 오류 수정. 원본 엑셀을 이용한 이번 버전의 재실행은 아직 확인하지 않았다.
+
+- **11월 29일 · 서열 시각화** — 요약표의 검출 조합 열 이름을 `detection_pattern`으로 맞춘 뒤 전체 고유 서열 1,650개의 소수성 잔기와 최장 연속 구간을 이미지 44장으로 확인했다.
+- **12월 1일 · 최종 실행 확인** — 저장소의 분석 코드로 원본 엑셀부터 서열 시각화까지 다시 실행했다. 손검산 두 예제가 통과했고, 다시 만든 CSV 4개가 저장소 결과와 바이트 단위로 일치했다. 비교 그래프 4개와 서열 이미지 44개가 생성됐으며, 저장소에 빠져 있던 5개 검출 조합의 이미지 27장을 추가했다.
