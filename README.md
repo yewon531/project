@@ -16,7 +16,6 @@
 | --- | --- |
 | [peptide_summary.csv](results/peptide_summary.csv) | 한 행당 기본 서열 하나. 집단별 검출 여부(1 또는 0), 검출 조합, 길이, 소수성·친수성 개수와 비율, 소수성 잔기의 최대 연속 길이 |
 | [amino_acid_counts.csv](results/amino_acid_counts.csv) | 같은 서열의 아미노산 20종별 개수. 요약표와 연결할 때는 두 표의 `sequence` 열을 사용 |
-| [excluded_rows.csv](results/excluded_rows.csv) | 제외된 행의 시트명, 엑셀 행 번호, 원래 값과 사유. 이번 실행에서는 열 이름만 기록 |
 
 ### 두 그룹의 비교 결과
 
@@ -64,7 +63,7 @@ python3 highlight_peptides.py
 | 코드 | 역할 |
 | --- | --- |
 | [peptide_metrics.py](peptide_metrics.py) | 서열 한 개의 아미노산 조성, 소수성 비율과 최대 연속 길이 계산 |
-| [analyze_peptides.py](analyze_peptides.py) | 시트별 미리보기, 기본 서열별 집단 통합, 요약표와 제외 기록 저장 |
+| [analyze_peptides.py](analyze_peptides.py) | 시트별 미리보기, 기본 서열별 집단 통합, 요약표 저장 및 제외 행 수 출력 |
 | [count_amino_acids.py](count_amino_acids.py) | 요약표의 고유 서열을 읽고 아미노산별 개수를 별도 CSV로 저장 |
 | [test_peptide_metrics.py](test_peptide_metrics.py) | 소수성 비율이 같은 두 서열의 최대 연속 길이 손검산 |
 | [plot_peptides.py](plot_peptides.py) | 두 검출 그룹의 비교 그래프 4개와 비율 구간별 요약 CSV 생성 |
@@ -86,3 +85,4 @@ GitHub의 Code → Codespaces에서 브라우저 환경을 열고 위 설치 및
 
 - **11월 29일 · 서열 시각화** — 요약표의 검출 조합 열 이름을 `detection_pattern`으로 맞춘 뒤 전체 고유 서열 1,650개의 소수성 잔기와 최장 연속 구간을 이미지 44장으로 확인했다.
 - **12월 1일 · 최종 실행 확인** — 저장소의 분석 코드로 원본 엑셀부터 서열 시각화까지 다시 실행했다. 손검산 두 예제가 통과했고, 다시 만든 CSV 4개가 저장소 결과와 바이트 단위로 일치했다. 비교 그래프 4개와 서열 이미지 44개가 생성됐으며, 저장소에 빠져 있던 5개 검출 조합의 이미지 27장을 추가했다.
+- **12월 1일 · 결과 파일 정리** — 제외 행 CSV 출력을 제거했다. 유효하지 않은 서열은 건너뛰고 제외 건수는 터미널에 표시한다. 현재 결과 CSV는 서열 요약, 아미노산별 개수, 소수성 비율 구간별 요약의 3개다.
