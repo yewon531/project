@@ -205,7 +205,8 @@ def main():
     parser.add_argument(
         "--groups",
         nargs="+",
-        help="선택 집단만 시각화"
+        default=["AD_only", "Control"],
+        help="시각화할 집단 (기본값: AD_only Control)"
     )
 
     parser.add_argument(
@@ -229,14 +230,13 @@ def main():
         )
 
     groups = load_data(input_csv)
-    selected = args.groups or sorted(groups)
 
     out = base / "results" / "sequence_visualization_png"
 
     total_png = 0
     total_seqs = 0
 
-    for group in selected:
+    for group in args.groups:
 
         if group not in groups:
             print(f"집단을 찾을 수 없습니다: {group}")
