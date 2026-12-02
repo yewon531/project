@@ -84,6 +84,21 @@ def save_results(peptides, excluded_count):
                 row.append(result[field])
             writer.writerow(row)
     print(f"고유 서열 {len(peptides)}개, 제외 행 {excluded_count}개")
+    ad_only_count = 0
+    control_only_count = 0
+    has_group_info = False
+    for peptide in peptides.values():
+        groups = peptide["groups"]
+        if groups:
+            has_group_info = True
+        if groups == ["AD"]:
+            ad_only_count += 1
+        elif groups == ["Control"]:
+            control_only_count += 1
+    if has_group_info:
+        print(f"AD에서만 검출된 서열 {ad_only_count}개")
+        print(f"정상군에서만 검출된 서열 {control_only_count}개")
+        print(f"두 집단 비교에 사용할 서열 {ad_only_count + control_only_count}개")
     print("results 폴더에 peptide_summary.csv를 저장했습니다.")
 
 def read_fasta(path):

@@ -11,7 +11,7 @@ import numpy as np
 def read_groups(path):
     groups = {
         "AD_only": {"percent": [], "run": []},
-        "all_three": {"percent": [], "run": []},
+        "Control": {"percent": [], "run": []},
     }
     with open(path, encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
@@ -31,14 +31,14 @@ def read_groups(path):
 def save_plots(groups, folder):
     folder.mkdir(parents=True, exist_ok=True)
     ad = groups["AD_only"]
-    common = groups["all_three"]
+    control = groups["Control"]
     ad_label = f"AD only (n={len(ad['percent'])})"
-    common_label = f"All three (n={len(common['percent'])})"
+    control_label = f"Control only (n={len(control['percent'])})"
 
     # 기존 그래프 1. 소수성 비율 상자그림
     fig, ax = plt.subplots(figsize=(7.4, 5))
-    ax.boxplot([ad["percent"], common["percent"]])
-    ax.set_xticks([1, 2], [ad_label, common_label])
+    ax.boxplot([ad["percent"], control["percent"]])
+    ax.set_xticks([1, 2], [ad_label, control_label])
     ax.set_ylabel("Hydrophobic residues (%)")
     ax.set_title("Hydrophobic proportion by detection group")
     fig.tight_layout()
@@ -47,7 +47,7 @@ def save_plots(groups, folder):
 
     # 기존 그래프 2. 소수성 비율 vs 최대 연속 길이 산점도
     fig, ax = plt.subplots(figsize=(7.4, 5))
-    ax.scatter(common["percent"], common["run"], label=common_label,
+    ax.scatter(control["percent"], control["run"], label=control_label,
                color="steelblue", alpha=0.4)
     ax.scatter(ad["percent"], ad["run"], label=ad_label,
                color="darkorange", marker="^", alpha=0.5)
@@ -61,25 +61,25 @@ def save_plots(groups, folder):
 
     # 추가 그래프 3. 최대 연속 소수성 길이별 펩타이드 비율 막대그래프
     # 서열 수가 다르므로 각 집단 안에서 비율(%)로 변환하여 공정하게 비교한다.
-    max_run = max(max(ad["run"]), max(common["run"]))
+    max_run = max(max(ad["run"]), max(control["run"]))
     lengths = list(range(max_run + 1))
     ad_counts = Counter(ad["run"])
-    common_counts = Counter(common["run"])
+    control_counts = Counter(control["run"])
     ad_pct = [100 * ad_counts[i] / len(ad["run"]) for i in lengths]
-    common_pct = [100 * common_counts[i] / len(common["run"]) for i in lengths]
+    control_pct = [100 * control_counts[i] / len(control["run"]) for i in lengths]
 
     fig, ax = plt.subplots(figsize=(9, 5.5))
     x = np.arange(len(lengths))
     width = 0.36
     bars1 = ax.bar(x - width/2, ad_pct, width, label=ad_label,
                    color="darkorange", edgecolor="white")
-    bars2 = ax.bar(x + width/2, common_pct, width, label=common_label,
+    bars2 = ax.bar(x + width/2, control_pct, width, label=control_label,
                    color="steelblue", edgecolor="white")
     ax.set_xticks(x, [str(i) for i in lengths])
     ax.set_xlabel("Longest consecutive hydrophobic run (aa)")
     ax.set_ylabel("Peptides within each group (%)")
     ax.set_title("Distribution of longest hydrophobic runs")
-    ax.set_ylim(0, max(ad_pct + common_pct) * 1.19)
+    ax.set_ylim(0, max(ad_pct + control_pct) * 1.19)
     ax.spines[['top','right']].set_visible(False)
     ax.yaxis.grid(True, alpha=0.17)
     ax.set_axisbelow(True)
@@ -94,7 +94,7 @@ def save_plots(groups, folder):
     plt.close(fig)
 
     print("AD_only 연속 길이별 개수:", sorted(ad_counts.items()))
-    print("all_three 연속 길이별 개수:", sorted(common_counts.items()))
+    print("Control 연속 길이별 개수:", sorted(control_counts.items()))
     print("그래프 3개 저장 완료:", folder)
 
 
@@ -109,7 +109,7 @@ def save_similar_hydrophobicity_plot(csv_path, folder):
     with open(csv_path, encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
         for row in reader:
-            if row["detection_pattern"] not in ("AD_only", "all_three"):
+            if row["detection_pattern"] not in ("AD_only", "Control"):
                 continue
             rows.append({
                 "group": row["detection_pattern"],
@@ -117,10 +117,10 @@ def save_similar_hydrophobicity_plot(csv_path, folder):
                 "run": int(row["max_hydrophobic_run_aa"]),
                 "length": int(row["length_aa"]),
             })
-    bands = list(range(0, 70, 10))
+    bands = list(range(0, int(max(row["percent"] for row in rows)) + 1, 10))
     result = []
     for low in bands:
-        for group in ("AD_only", "all_three"):
+        for group in ("AD_only", "Control"):
             subset = [r for r in rows if r["group"] == group and low <= r["percent"] < low+10]
             n = len(subset)
             result.append({
@@ -145,7 +145,7 @@ def save_similar_hydrophobicity_plot(csv_path, folder):
     width = 0.38
     for group, delta, color, label in [
         ("AD_only", -width/2, "darkorange", "AD only"),
-        ("all_three", width/2, "steelblue", "Detected in all three"),
+        ("Control", width/2, "steelblue", "Control only"),
     ]:
         stats = [next(r for r in result if r["lower_pct"] == low and r["group"] == group) for low in bands]
         values = [float(r["mean_longest_run_aa"]) if r["n_peptides"] else 0.0 for r in stats]
@@ -163,7 +163,7 @@ def save_similar_hydrophobicity_plot(csv_path, folder):
     ax.yaxis.grid(True, alpha=0.25)
     ax.set_axisbelow(True)
     ax.spines[["top", "right"]].set_visible(False)
-    ax.set_ylim(0, 4.25)
+    ax.set_ylim(0, max(1, max(r["mean_longest_run_aa"] for r in result if r["n_peptides"])) * 1.22)
     ax.legend(frameon=False, loc="upper left")
     fig.text(0.12, 0.017, "Hatched bars: n < 10 per group/bin; each observation is a peptide, not a patient.", fontsize=9)
     fig.tight_layout(rect=[0, 0.04, 1, 1])
@@ -176,5 +176,6 @@ if __name__ == "__main__":
     folder = Path(__file__).resolve().parent / "results"
     data_path = folder / "peptide_summary.csv"
     groups = read_groups(data_path)
-    save_plots(groups, folder)
-    save_similar_hydrophobicity_plot(data_path, folder)
+    output_folder = folder / "ad_vs_control"
+    save_plots(groups, output_folder)
+    save_similar_hydrophobicity_plot(data_path, output_folder)
