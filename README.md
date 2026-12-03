@@ -11,9 +11,13 @@
 
 고유 서열 1,650개 중 두 검출 집단에 해당하는 846개를 비교했다. 길이 10~17에서는 같은 길이끼리 비교해도 각 길이에서 정상군의 두 지표 중앙값이 모두 높았다. 길이 8과 9에서는 각각 두 집단의 중앙값이 같았다. 그래프에는 양쪽에 각각 서열이 10개 이상 있는 길이를 표시했다.
 
-[집단 비교 그래프 4개와 구간별 CSV](results/ad_vs_control) · [길이별 비교표](results/length_matched_summary.csv) · [길이별 그래프](results/length_matched_comparison.png)
+[집단 비교 그래프 2개](results/ad_vs_control) · [길이별 비교표](results/length_matched_summary.csv) · [길이별 그래프](results/length_matched_comparison.png)
 
-주 분석은 `analyze_peptides.py`, `plot_peptides.py`, `compare_by_length.py` 순서로 실행한다. `highlight_peptides.py`는 개별 서열에서 소수성 잔기의 위치와 최장 연속 구간을 설명할 때 사용한다. `count_amino_acids.py`는 보조 자료인 아미노산 20종별 개수표를 생성한다.
+## 추가 분석과 결과
+
+- **전체 서열 비교** · AD 단독 256개와 정상 대조군 단독 590개의 소수성 비율과 최장 연속 길이에 각각 양측 Mann–Whitney U 검정(점근법)을 적용했다. 관측 단위는 고유 펩타이드이며 참여자의 뇌척수액은 군별로 혼합했다. p값은 서열 수준의 탐색 결과로 해석한다. [검정 결과](results/group_statistics.csv)
+- **길이와 소수성 개수를 모두 맞춘 배열 비교** · 두 군 모두에 서열이 있고 소수성 잔기가 2개 이상인 43개 조건을 비교했다. 각 조건 안에서 소수성 잔기가 2개 이상 연속된 서열의 비율은 정상 대조군이 높은 조건 17개, AD가 높은 조건 14개, 동률 12개였다. 조건마다 서열 수가 다르고 한 개뿐인 경우도 있다. 그래프의 한 점은 한 조건이며 대각선 위쪽은 대조군 비율이 높은 조건이다. [조건별 분자·분모와 비율](results/arrangement_comparison.csv) · [그래프](results/arrangement_comparison.png)
+- **서열 수를 맞춘 반복 추출** · AD 단독 256개를 고정하고 대조군 590개에서 매회 256개를 비복원 추출했다(1,000회, 시드 42). 1,000회 모두 대조군의 소수성 비율 중앙값과 소수성 잔기가 2개 이상 연속된 서열 비율이 높았다. 같은 서열은 여러 회차에 다시 뽑힐 수 있으며, 이 분석은 대조군 서열 선택에 따른 결과 변동을 보여준다. [회차별 결과](results/resampling_1000.csv) · [그래프](results/resampling_comparison.png)
 
 ## 12월 1일 · 이전 분석 (AD 단독과 세 집단 공통 비교)
 
@@ -68,7 +72,10 @@ python3 analyze_peptides.py NIHMS1771217-supplement-Supplemental_Table_7.xlsx
 python3 count_amino_acids.py
 python3 test_peptide_metrics.py
 python3 plot_peptides.py
+python3 compare_groups.py
 python3 compare_by_length.py
+python3 compare_arrangement.py
+python3 resample_groups.py
 python3 highlight_peptides.py
 ```
 
@@ -78,7 +85,11 @@ python3 highlight_peptides.py
 | [analyze_peptides.py](analyze_peptides.py) | 시트별 미리보기, 기본 서열별 집단 통합, 요약표 저장 및 제외 행 수 출력 |
 | [count_amino_acids.py](count_amino_acids.py) | 요약표의 고유 서열을 읽고 아미노산별 개수를 별도 CSV로 저장 |
 | [test_peptide_metrics.py](test_peptide_metrics.py) | 소수성 비율이 같은 두 서열의 최대 연속 길이 손검산 |
-| [plot_peptides.py](plot_peptides.py) | 두 검출 그룹의 비교 그래프 4개와 비율 구간별 요약 CSV 생성 |
+| [plot_peptides.py](plot_peptides.py) | AD 단독과 정상 대조군 단독의 소수성 비율 상자그림과 연속 길이별 막대그래프 생성 |
+| [compare_groups.py](compare_groups.py) | 두 지표의 집단별 중앙값과 양측 Mann–Whitney U 검정 결과 저장 |
+| [compare_by_length.py](compare_by_length.py) | 같은 길이의 서열끼리 두 지표의 중앙값 비교 |
+| [compare_arrangement.py](compare_arrangement.py) | 길이와 소수성 개수가 같은 조건에서 소수성 잔기가 2개 이상 연속된 서열 비율 비교 |
+| [resample_groups.py](resample_groups.py) | 대조군의 서열 수를 AD와 맞춰 1,000회 추출하고 두 지표를 요약 |
 | [highlight_peptides.py](highlight_peptides.py) | 서열별 소수성 잔기와 가장 길게 이어진 구간을 표시해 검출 조합별 PNG로 저장 |
 | [requirements.txt](requirements.txt) | 실행에 필요한 Python 라이브러리 |
 
@@ -100,3 +111,5 @@ GitHub의 Code → Codespaces에서 브라우저 환경을 열고 위 설치 및
 - **12월 1일 · 결과 파일 정리** — 제외 행 CSV 출력을 제거했다. 유효하지 않은 서열은 건너뛰고 제외 건수는 터미널에 표시한다. 현재 결과 CSV는 서열 요약, 아미노산별 개수, 소수성 비율 구간별 요약의 3개다.
 
 - **12월 2일 · 비교 집단 수정 및 길이별 분석 추가** — 정상군 단독 검출과 비교하고, 같은 길이의 서열끼리 두 지표의 중앙값을 다시 계산했다.
+
+- **12월 3일 · 추가 분석과 출력 정리** — 집단 검정, 배열 비교, 반복 추출을 추가했다. 현재 비교에서 산점도와 10%p 구간별 그래프·요약표 생성을 종료했다. 12월 1일 비교의 결과 파일은 당시 분석 기록으로 보관한다.
