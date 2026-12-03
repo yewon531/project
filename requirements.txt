@@ -1,6 +1,6 @@
-openpyxl
-biopython
-matplotlib
-numpy
-Pillow
-scipy
+openpyxl==3.1.5
+biopython==1.88
+matplotlib==3.10.8
+numpy==2.3.5
+Pillow==13.0.0
+scipy==1.17.0

@@ -1,5 +1,7 @@
 # 뇌척수액 펩타이드의 소수성 패턴 비교
 
+처음 실행하는 경우 [재현 방법과 결과 확인](#reproduce)을 따라간다.
+
 ## 12월 2일 · AD 단독 검출과 정상군 단독 검출 비교
 
 이번 측정에서 AD에서만 검출된 펩타이드와 정상군에서만 검출된 펩타이드는 소수성 비율과 최장 연속 소수성 길이에서 어떤 차이를 보일까?
@@ -60,14 +62,27 @@
 | `LLLLSSSS` | 8 | 50% | 4 |
 | `LSLSLSLS` | 8 | 50% | 1 |
 
-## 실행하기
+<a id="reproduce"></a>
+
+## 처음부터 재현하기
 
 저장소 최상위 폴더의 **Supplemental Table 7** 엑셀 파일을 사용한다. 입력 시트는 `Control`, `MCI`, `AD`이며, 원본 B열의 이름은 `Annotated Sequence`다. 예를 들어 `[A].QLTRVPR.[S]`에서는 가운데 `QLTRVPR`을 분석한다. [논문 및 보충자료](https://pmc.ncbi.nlm.nih.gov/articles/PMC9240109/)
 
-저장소 최상위 폴더에서 다음 순서로 실행한다.
+**준비** · Git과 Python 3.12를 사용한다. 아래 명령은 Bash 기준이며 Windows에서도 GitHub Codespaces의 터미널에서 실행할 수 있다. Codespaces로 이 저장소를 열었다면 이미 프로젝트 폴더에 있으므로 첫 두 줄을 건너뛴다.
 
 ```bash
-python3 -m pip install -r requirements.txt
+git clone https://github.com/yewon531/project.git
+cd project
+python3.12 -m venv .venv
+source .venv/bin/activate
+python --version
+python -m pip install -r requirements.txt
+```
+
+**원본 엑셀에서 다시 계산** · 새로 받은 저장소에는 제출한 결과가 이미 들어 있다. 처음 한 번 아래 명령으로 기존 결과 폴더의 이름을 바꿔 비교용으로 보관한다. 이어서 모든 명령을 같은 터미널에서 실행하면 프로그램이 빈 상태에서 새 `results/`를 만든다.
+
+```bash
+mv results results_reference
 python3 analyze_peptides.py NIHMS1771217-supplement-Supplemental_Table_7.xlsx
 python3 count_amino_acids.py
 python3 test_peptide_metrics.py
@@ -77,6 +92,25 @@ python3 compare_by_length.py
 python3 compare_arrangement.py
 python3 resample_groups.py
 python3 highlight_peptides.py
+```
+
+**재현 확인** · 원본 엑셀을 사용하면 고유 서열 1,650개, 제외 행 0개, AD 단독 256개, 정상 대조군 단독 590개가 출력된다. 손검산 예제 2개가 통과하며, 배열 비교표에는 43개 조건, 반복 추출표에는 1,000회가 기록된다(시드 42). 현재 분석은 CSV 6개와 PNG 27개를 생성한다. PNG에는 단독 검출 두 군의 서열 이미지 22장이 포함된다. 비교용 폴더에는 과거 분석 결과도 들어 있다.
+
+아래 코드는 새로 계산한 CSV 6개를 제출본과 헤더·행 순서·값까지 비교한다. PNG는 환경에 따라 글꼴 렌더링에 차이가 날 수 있다.
+
+```bash
+python - <<'PYTHON'
+import csv
+from pathlib import Path
+
+files = sorted(Path("results").rglob("*.csv"))
+assert len(files) == 6, f"생성된 CSV {len(files)}개 (예상 6개)"
+for path in files:
+    reference = Path("results_reference") / path.relative_to("results")
+    with path.open(encoding="utf-8-sig", newline="") as new, reference.open(encoding="utf-8-sig", newline="") as old:
+        assert list(csv.reader(new)) == list(csv.reader(old)), f"차이 발견: {path}"
+print("CSV 6개 모두 제출본과 일치")
+PYTHON
 ```
 
 | 코드 | 역할 |
@@ -93,7 +127,9 @@ python3 highlight_peptides.py
 | [highlight_peptides.py](highlight_peptides.py) | 서열별 소수성 잔기와 가장 길게 이어진 구간을 표시해 검출 조합별 PNG로 저장 |
 | [requirements.txt](requirements.txt) | 실행에 필요한 Python 라이브러리 |
 
-### FASTA 입력 및 Codespaces
+### 다른 파일로 시험하기
+
+다른 엑셀을 쓰려면 첫 분석 명령의 파일 경로만 교체한다. 세 시트 이름과 첫 행의 열 이름은 위와 같아야 한다. 두 군의 단독 서열이 모두 있어야 집단 비교가 가능하며, 비복원 반복 추출에는 정상 대조군 단독 서열이 AD 단독 이상이어야 한다. 서열 수와 중앙값 등 위의 기대 결과는 제공한 엑셀 기준이다.
 
 `python3 analyze_peptides.py example.fasta`로 FASTA도 분석할 수 있다. FASTA에는 집단 정보가 없으므로 검출 조합은 `unknown`으로 기록되며, 집단 비교 그래프는 Excel 입력 결과에 대해서만 실행한다. FASTA와 Excel 분석은 같은 결과 CSV를 덮어쓰므로 필요한 결과를 따로 보관한다.
 
