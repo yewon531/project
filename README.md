@@ -84,19 +84,17 @@ python -m pip install -r requirements.txt
 ```bash
 mv results results_reference
 python3 analyze_peptides.py NIHMS1771217-supplement-Supplemental_Table_7.xlsx
-python3 count_amino_acids.py
 python3 test_peptide_metrics.py
 python3 plot_peptides.py
 python3 compare_groups.py
 python3 compare_by_length.py
 python3 compare_arrangement.py
 python3 resample_groups.py
-python3 highlight_peptides.py
 ```
 
-**재현 확인** · 원본 엑셀을 사용하면 고유 서열 1,650개, 제외 행 0개, AD 단독 256개, 정상 대조군 단독 590개가 출력된다. 손검산 예제 2개가 통과하며, 배열 비교표에는 43개 조건, 반복 추출표에는 1,000회가 기록된다(시드 42). 현재 분석은 CSV 6개와 PNG 27개를 생성한다. PNG에는 단독 검출 두 군의 서열 이미지 22장이 포함된다. 비교용 폴더에는 과거 분석 결과도 들어 있다.
+**재현 확인** · 원본 엑셀을 사용하면 고유 서열 1,650개, 제외 행 0개, AD 단독 256개, 정상 대조군 단독 590개가 출력된다. 손검산 예제 2개가 통과하며, 배열 비교표에는 43개 조건, 반복 추출표에는 1,000회가 기록된다(시드 42). 현재 분석은 CSV 5개와 PNG 5개를 생성한다. 비교용 폴더에는 과거 분석 결과도 들어 있다.
 
-아래 코드는 새로 계산한 CSV 6개를 제출본과 헤더·행 순서·값까지 비교한다. PNG는 환경에 따라 글꼴 렌더링에 차이가 날 수 있다.
+아래 코드는 새로 계산한 CSV 5개를 제출본과 헤더·행 순서·값까지 비교한다. PNG는 환경에 따라 글꼴 렌더링에 차이가 날 수 있다.
 
 ```bash
 python - <<'PYTHON'
@@ -104,27 +102,25 @@ import csv
 from pathlib import Path
 
 files = sorted(Path("results").rglob("*.csv"))
-assert len(files) == 6, f"생성된 CSV {len(files)}개 (예상 6개)"
+assert len(files) == 5, f"생성된 CSV {len(files)}개 (예상 5개)"
 for path in files:
     reference = Path("results_reference") / path.relative_to("results")
     with path.open(encoding="utf-8-sig", newline="") as new, reference.open(encoding="utf-8-sig", newline="") as old:
         assert list(csv.reader(new)) == list(csv.reader(old)), f"차이 발견: {path}"
-print("CSV 6개 모두 제출본과 일치")
+print("CSV 5개 모두 제출본과 일치")
 PYTHON
 ```
 
-| 코드 | 역할 |
+| 최종 실행에 사용하는 파일 | 역할 |
 | --- | --- |
 | [peptide_metrics.py](peptide_metrics.py) | 서열 한 개의 아미노산 조성, 소수성 비율과 최대 연속 길이 계산 |
 | [analyze_peptides.py](analyze_peptides.py) | 시트별 미리보기, 기본 서열별 집단 통합, 요약표 저장 및 제외 행 수 출력 |
-| [count_amino_acids.py](count_amino_acids.py) | 요약표의 고유 서열을 읽고 아미노산별 개수를 별도 CSV로 저장 |
 | [test_peptide_metrics.py](test_peptide_metrics.py) | 소수성 비율이 같은 두 서열의 최대 연속 길이 손검산 |
 | [plot_peptides.py](plot_peptides.py) | AD 단독과 정상 대조군 단독의 소수성 비율 상자그림과 연속 길이별 막대그래프 생성 |
 | [compare_groups.py](compare_groups.py) | 두 지표의 집단별 중앙값과 양측 Mann–Whitney U 검정 결과 저장 |
 | [compare_by_length.py](compare_by_length.py) | 같은 길이의 서열끼리 두 지표의 중앙값 비교 |
 | [compare_arrangement.py](compare_arrangement.py) | 길이와 소수성 개수가 같은 조건에서 소수성 잔기가 2개 이상 연속된 서열 비율 비교 |
 | [resample_groups.py](resample_groups.py) | 대조군의 서열 수를 AD와 맞춰 1,000회 추출하고 두 지표를 요약 |
-| [highlight_peptides.py](highlight_peptides.py) | 서열별 소수성 잔기와 가장 길게 이어진 구간을 표시해 검출 조합별 PNG로 저장 |
 | [requirements.txt](requirements.txt) | 실행에 필요한 Python 라이브러리 |
 
 ### 다른 파일로 시험하기
