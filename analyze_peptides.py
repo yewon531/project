@@ -6,13 +6,13 @@ from peptide_metrics import calculate_metrics
 
 GROUPS = ["AD", "MCI", "Control"]
 
-def add_sequence(peptides, sequence, group=None):
+def add_sequence(peptides, sequence, group):
     result = calculate_metrics(sequence)
     key = result["sequence"]
     if key not in peptides:
         peptides[key] = {"result": result, "groups": []}
     detected = peptides[key]["groups"]
-    if group is not None and group not in detected:
+    if group not in detected:
         detected.append(group)
     return result
 
@@ -68,18 +68,15 @@ def save_results(peptides, excluded_count):
         for sequence in sorted(peptides):
             result = peptides[sequence]["result"]
             detected = peptides[sequence]["groups"]
-            if not detected:
-                row = [sequence, "", "", "", "unknown"]
-            else:
-                pattern = "+".join(detected)
-                if detected == ["AD"]:
-                    pattern = "AD_only"
-                elif len(detected) == 3:
-                    pattern = "all_three"
-                row = [sequence]
-                for group in GROUPS:
-                    row.append(int(group in detected))
-                row.append(pattern)
+            pattern = "+".join(detected)
+            if detected == ["AD"]:
+                pattern = "AD_only"
+            elif len(detected) == 3:
+                pattern = "all_three"
+            row = [sequence]
+            for group in GROUPS:
+                row.append(int(group in detected))
+            row.append(pattern)
             for field in fields:
                 row.append(result[field])
             writer.writerow(row)
@@ -101,30 +98,11 @@ def save_results(peptides, excluded_count):
         print(f"두 집단 비교에 사용할 서열 {ad_only_count + control_only_count}개")
     print("results 폴더에 peptide_summary.csv를 저장했습니다.")
 
-def read_fasta(path):
-    from Bio import SeqIO
-    peptides = {}
-    excluded_count = 0
-    with open(path, encoding="utf-8-sig") as handle:
-        for record in SeqIO.parse(handle, "fasta"):
-            sequence = str(record.seq)
-            try:
-                add_sequence(peptides, sequence)
-            except ValueError:
-                excluded_count += 1
-    if not peptides and not excluded_count:
-        raise ValueError("FASTA 기록이 없습니다. >로 시작하는 제목 줄을 확인하세요.")
-    return peptides, excluded_count
-
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        sys.exit("사용법: python3 analyze_peptides.py 입력파일경로")
+        sys.exit("사용법: python3 analyze_peptides.py 입력파일.xlsx")
     path = Path(sys.argv[1])
-    extension = path.suffix.lower()
-    if extension == ".xlsx":
-        peptides, excluded_count = analyze_excel(path)
-    elif extension in [".fasta", ".fa", ".faa"]:
-        peptides, excluded_count = read_fasta(path)
-    else:
-        sys.exit("지원하는 파일 형식: .xlsx, .fasta, .fa, .faa")
+    if path.suffix.lower() != ".xlsx":
+        sys.exit("지원하는 파일 형식: .xlsx")
+    peptides, excluded_count = analyze_excel(path)
     save_results(peptides, excluded_count)
