@@ -129,6 +129,19 @@ PYTHON
 
 GitHub의 Code → Codespaces에서 브라우저 환경을 열고 위 설치 및 실행 명령을 사용한다. 기존 결과 CSV가 있는 경우 그래프 코드부터 실행할 수도 있다.
 
+## Jahn 2011년 자료로 추가 분석하기
+
+[연구 원문](https://doi.org/10.1371/journal.pone.0026540)의 표 4와 보충표 S1을 펩타이드 ID로 연결한 `Jahn2011_CSF_input.xlsx`를 `add.analysis/`에 넣고 저장소 최상위 폴더에서 실행한다. 입력 파일의 AD, MCI, Control 시트에는 `Annotated Sequence` 열이 필요하며, 검출빈도 시트에는 `계산용 서열`과 `빈도가 높은 군` 열(AD, Control, 동률)이 필요하다.
+
+```bash
+cd add.analysis
+python3 analyze_peptides.py Jahn2011_CSF_input.xlsx
+python3 plot_peptides.py
+cd ..
+```
+
+57개 서열 모두 양쪽에서 검출됐다. 그래프는 AD군에서 더 자주 검출된 38개와 대조군에서 더 자주 검출된 14개의 소수성 비율과 최장 연속 길이를 비교한다. 빈도가 같은 5개는 그래프에서 제외한다. 요약표는 `add.analysis/results/peptide_summary.csv`, 그래프 두 장은 `add.analysis/results/jahn2011/`에 저장한다.
+
 ## 진행 기록
 
 - **11월 23일 · 명세 개정** — FASTA 조성 분석에서 실제 뇌척수액의 집단별 검출 기록을 비교하는 주제로 확장했다. [초기 기획](https://github.com/yewon531/project/blob/a42643c34a2ba36e883521be4ac541529dbed3c9/README.md) · [개정 명세](docs/specification.md)
