@@ -131,7 +131,7 @@ GitHub의 Code → Codespaces에서 브라우저 환경을 열고 위 설치 및
 
 ## Jahn 2011년 자료로 추가 분석하기
 
-[연구 원문](https://doi.org/10.1371/journal.pone.0026540)의 표 4와 보충표 S1을 펩타이드 ID로 연결한 `Jahn2011_CSF_input.xlsx`를 `add.analysis/`에 넣고 저장소 최상위 폴더에서 실행한다. 입력 파일의 AD, MCI, Control 시트에는 `Annotated Sequence` 열이 필요하며, 검출빈도 시트에는 `계산용 서열`과 `빈도가 높은 군` 열(AD, Control, 동률)이 필요하다.
+[연구 원문](https://doi.org/10.1371/journal.pone.0026540)의 표 4와 보충표 S1을 펩타이드 ID로 연결한 [Jahn2011_CSF_input.xlsx](add.analysis/Jahn2011_CSF_input.xlsx)를 사용한다. 엑셀은 저장소에 포함되어 있으며, 아래 명령은 저장소 최상위 폴더에서 실행한다. 입력 파일의 AD, MCI, Control 시트에는 `Annotated Sequence` 열이 필요하며, 검출빈도 시트에는 `계산용 서열`과 `빈도가 높은 군` 열(AD, Control, 동률)이 필요하다.
 
 ```bash
 cd add.analysis
