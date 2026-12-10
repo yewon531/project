@@ -79,10 +79,9 @@ python --version
 python -m pip install -r requirements.txt
 ```
 
-**원본 엑셀에서 다시 계산** · 새로 받은 저장소에는 제출한 결과가 이미 들어 있다. 처음 한 번 아래 명령으로 기존 결과 폴더의 이름을 바꿔 비교용으로 보관한다. 이어서 모든 명령을 같은 터미널에서 실행하면 프로그램이 빈 상태에서 새 `results/`를 만든다.
+**원본 엑셀에서 다시 계산** · 저장소 최상위 폴더에서 아래 명령을 순서대로 실행한다. 결과는 `results/`에 저장된다.
 
 ```bash
-mv results results_reference
 python3 analyze_peptides.py NIHMS1771217-supplement-Supplemental_Table_7.xlsx
 python3 test_peptide_metrics.py
 python3 plot_peptides.py
@@ -92,24 +91,8 @@ python3 compare_arrangement.py
 python3 resample_groups.py
 ```
 
-**재현 확인** · 원본 엑셀을 사용하면 고유 서열 1,650개, 제외 행 0개, AD 단독 256개, 정상 대조군 단독 590개가 출력된다. 손검산 예제 2개가 통과하며, 배열 비교표에는 43개 조건, 반복 추출표에는 1,000회가 기록된다(시드 42). 현재 분석은 CSV 5개와 PNG 5개를 생성한다. 비교용 폴더에는 과거 분석 결과도 들어 있다.
+**재현 확인** · 원본 엑셀을 사용하면 고유 서열 1,650개, 제외 행 0개, AD 단독 256개, 정상 대조군 단독 590개가 출력된다. 손검산 예제 2개가 통과하며, 배열 비교표에는 43개 조건, 반복 추출표에는 1,000회가 기록된다(시드 42). 현재 분석은 CSV 5개와 PNG 5개를 생성한다.
 
-아래 코드는 새로 계산한 CSV 5개를 제출본과 헤더·행 순서·값까지 비교한다. PNG는 환경에 따라 글꼴 렌더링에 차이가 날 수 있다.
-
-```bash
-python - <<'PYTHON'
-import csv
-from pathlib import Path
-
-files = sorted(Path("results").rglob("*.csv"))
-assert len(files) == 5, f"생성된 CSV {len(files)}개 (예상 5개)"
-for path in files:
-    reference = Path("results_reference") / path.relative_to("results")
-    with path.open(encoding="utf-8-sig", newline="") as new, reference.open(encoding="utf-8-sig", newline="") as old:
-        assert list(csv.reader(new)) == list(csv.reader(old)), f"차이 발견: {path}"
-print("CSV 5개 모두 제출본과 일치")
-PYTHON
-```
 
 | 최종 실행에 사용하는 파일 | 역할 |
 | --- | --- |
