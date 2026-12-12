@@ -33,7 +33,7 @@
 | [소수성 잔기 배열 비교](results/arrangement_comparison.png) | 한 점은 서열 길이와 소수성 잔기 개수가 같은 조건이다. 대각선 위에서는 두 잔기 이상 연속된 서열의 비율이 대조군에서 더 높다. |
 | [1,000회 반복 추출 결과](results/resampling_comparison.png) | 히스토그램은 대조군에서 매회 256개를 뽑아 얻은 값의 분포이고, 세로선은 AD 단독군의 값이다. |
 
-Jahn 추가 분석은 두 군 모두에서 검출된 서열을 검출 빈도가 높은 군에 따라 나눈다. AD에서 더 자주 검출된 38개와 대조군에서 더 자주 검출된 14개의 분포를 비교한다. [소수성 비율 상자그림](add.analysis/results/jahn2011/hydrophobic_percent_boxplot.png) · [최장 연속 길이별 막대그래프](add.analysis/results/jahn2011/hydrophobic_run_barplot.png) · [57개 서열 요약표](add.analysis/results/peptide_summary.csv)
+Jahn 최종 추가 분석은 개인별 원본 측정 기록을 이용한다. 265개 고유 서열 중 AD 검출 비율이 높은 167개와 정상 대조군 검출 비율이 높은 63개를 비교하고 동률 35개를 제외한다. [최종 검출 빈도 요약표](add.analysis/results/frequency/frequency_summary.csv) · [추가 분석 재현 방법](#jahn-reproduce).
 
 ## 계산 방법
 
@@ -94,18 +94,59 @@ python3 resample_groups.py
 
 GitHub의 Code → Codespaces에서 브라우저 환경을 열고 위 설치 및 실행 명령을 사용한다. 기존 결과 CSV가 있는 경우 그래프 코드부터 실행할 수도 있다.
 
-## Jahn 2011년 자료로 추가 분석하기
+<a id="jahn-reproduce"></a>
 
-[연구 원문](https://doi.org/10.1371/journal.pone.0026540)의 표 4와 보충표 S1을 펩타이드 ID로 연결한 [Jahn2011_CSF_input.xlsx](add.analysis/Jahn2011_CSF_input.xlsx)를 사용한다. 엑셀은 저장소에 포함되어 있으며, 아래 명령은 저장소 최상위 폴더에서 실행한다. 입력 파일의 AD, MCI, Control 시트에는 `Annotated Sequence` 열이 필요하며, 검출빈도 시트에는 `계산용 서열`과 `빈도가 높은 군` 열(AD, Control, 동률)이 필요하다.
+## Jahn 2011년 자료로 추가 분석하기 (12월 12일 최종)
+
+본분석의 제한된 참여자 수와 군별 혼합 시료의 한계를 보완하기 위해 Jahn 등(2011)의 [논문](https://doi.org/10.1371/journal.pone.0026540)에서 제공한 [Table S5 원본 XLS](https://doi.org/10.1371/journal.pone.0026540.s008)를 이용한다. 본분석은 AD 16명과 정상 대조군 16명의 혼합 시료를 비교했으며, 추가 분석은 AD 34명과 정상 대조군 17명의 개별 측정 기록을 이용한다. 추적 관찰군, 다른 질환군 및 품질관리 시료는 제외한다.
+
+### 입력과 처리 방법
+
+- Sample information: Sample ID와 Diagnostic subgroup
+- Peptide information: Protein ID(펩타이드 식별자)와 Sequence
+- Raw data: 펩타이드 ID × 개인 ID의 측정 신호
+- 양의 측정 신호는 검출(1), 0은 미검출(0)로 처리한다. 이는 조작적 검출 기준이며 생물학적 부재를 뜻하지 않는다.
+- 표준 대문자 아미노산 20종만 포함한 서열을 사용한다. 서열이 없거나 변형 표기 등이 있는 기록은 제외한다.
+- 기존 peptide_metrics.py의 계산 함수를 재사용한다. 동일 서열이 여러 ID에서 나타나는 경우 개인별 검출을 합집합으로 통합한 뒤 고유 서열을 한 번씩 비교한다.
+- AD 검출 비율 = 검출 인원 / AD 전체 인원 × 100, Control 검출 비율 = 검출 인원 / Control 전체 인원 × 100. 두 집단의 비율을 비교하고 더 높은 집단에 분류한다. 동률과 두 군 모두 미검출된 서열은 비교 그래프에서 제외한다.
+
+### 실행 순서
+
+최상위 폴더에서 requirements.txt를 설치한 뒤 다음 명령을 실행한다. 원본 XLS는 공식 보충자료에서 다운로드하여 add.analysis 폴더에 놓는다. 이미 파일이 있으면 curl 명령은 생략한다.
 
 ```bash
+python3 -m pip install -r requirements.txt
 cd add.analysis
-python3 analyze_peptides.py Jahn2011_CSF_input.xlsx
+curl -fL 'https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0026540.s008&type=supplementary' -o pone.0026540.s008.xls
+python3 analyze_peptides.py pone.0026540.s008.xls
 python3 plot_peptides.py
 cd ..
 ```
 
-57개 서열 모두 양쪽에서 검출됐다. 그래프는 AD군에서 더 자주 검출된 38개와 대조군에서 더 자주 검출된 14개의 소수성 비율과 최장 연속 길이를 비교한다. 빈도가 같은 5개는 그래프에서 제외한다. 요약표는 `add.analysis/results/peptide_summary.csv`, 그래프 두 장은 `add.analysis/results/jahn2011/`에 저장한다.
+| 파일 | 역할 | 생성 결과 |
+| --- | --- | --- |
+| peptide_metrics.py | 기존 소수성 지표 계산 함수 (별도 실행 불필요) | 함수 반환값 |
+| analyze_peptides.py | XLS 읽기, 개인 ID·펩타이드 ID 연결, 서열별 지표 계산 | results/peptide_level/peptide_summary.csv |
+| plot_peptides.py | 고유 서열별 검출 인원·비율 집계, 집단 분류, 시각화 | results/frequency/frequency_summary.csv 및 PNG 2개 |
+
+위 결과 경로는 add.analysis 기준이다. PNG 파일명은 hydrophobic_percent_boxplot.png, hydrophobic_run_barplot.png이다. 공식 원본 XLS를 내려받고 위 명령을 실행하면 중간 검출 기록 CSV와 그래프를 생성할 수 있다. 최종 요약 CSV는 저장소에 포함한다.
+
+### 최종 결과 (제공된 frequency_summary.csv 기준)
+
+265개 고유 서열 모두 두 군에서 검출되었고 단독 검출 서열은 없다. 동률 35개를 제외한 230개를 비교한다.
+
+| 지표 | AD_high | Control_high |
+| --- | ---: | ---: |
+| 비교 서열 수 | 167 | 63 |
+| 소수성 비율 중앙값 | 27.78% | 23.33% |
+| 최장 연속 길이 중앙값 (aa) | 2 | 2 |
+| 최장 연속 길이 3 aa인 서열 비율 | 21.56% | 6.35% |
+
+[최종 결과 CSV](add.analysis/results/frequency/frequency_summary.csv)
+
+본분석과 달리 AD에서 더 자주 검출된 서열의 소수성 비율 중앙값이 높았다. 두 연구의 분류 기준이 단독 검출과 상대 검출 빈도로 다르므로 직접적인 재현 검증은 아니다. 검출 빈도의 단순 대소로 나눈 탐색적 분석이며, 검출 비율 차이의 통계적 유의성을 기준으로 선별한 것은 아니다. 동일한 개인의 여러 펩타이드가 관련되어 있을 수 있으므로 서열 단위 차이를 환자 단위 질병 효과로 확증할 수 없다. 대조군 규모와 공개된 후보 서열의 선정 한계도 남는다.
+
+기존 57개 서열 분석은 [이전 커밋](https://github.com/yewon531/project/tree/c15ab8d1986a3d6f8debe835b199f57a18a9c46e/add.analysis)에 보존되어 있다. 현재 실행은 원본 XLS를 사용하는 최종 분석을 기준으로 한다.
 
 ## 진행 기록
 
@@ -123,3 +164,5 @@ cd ..
 - **12월 3일 · 추가 분석과 출력 정리** — 집단 검정, 배열 비교, 반복 추출을 추가했다. 현재 비교에서 산점도와 10%p 구간별 그래프·요약표 생성을 종료했다. [당시 분석 결과](https://github.com/yewon531/project/tree/0f3396726f5c8c9f60edfcb2dab29d9682224167/results)는 이전 버전에서 확인할 수 있다.
 
 - **12월 9일 · 독립 연구의 검출 빈도별 비교** — 군별 혼합 시료에서 관찰한 소수성 특성을 다른 연구에서도 살펴보기 위해 Jahn 등(2011)의 뇌척수액 자료(AD군 34명, 대조군 17명)를 분석했다. 두 군 모두에서 검출된 펩타이드 57개에 기존 계산 함수를 적용했다. AD군에서 더 자주 검출된 38개와 대조군에서 더 자주 검출된 14개의 소수성 비율은 상자그림으로, 최장 연속 소수성 길이의 분포는 막대그래프로 비교했다. 검출 빈도가 같은 5개는 두 그래프에서 제외했다. [입력 자료와 분석 코드](add.analysis)
+
+- **12월 12일 · Jahn 개인별 검출 기록 기반 추가 분석 확장** — 원본 Table S5를 직접 읽고 AD 34명과 대조군 17명의 검출 기록을 연결했다. 265개 고유 서열을 검출 비율에 따라 167/63/35개로 분류하고 기존 계산 함수를 재사용했다. 최종 CSV를 확인했으며 이전 분석은 커밋 기록에 보존했다.
